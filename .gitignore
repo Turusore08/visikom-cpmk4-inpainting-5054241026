@@ -1,0 +1,27 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Model weights (PDF rule: do not commit pretrained weights)
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+weights/
+checkpoints/
+
+# Generated experiment outputs (reproduced via run_all.py)
+outputs/
+results/
+.ipynb_checkpoints/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
