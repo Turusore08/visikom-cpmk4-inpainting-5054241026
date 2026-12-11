@@ -8,6 +8,5 @@ matplotlib>=3.7.0
 torch>=2.0.0
 torchvision>=0.15.0
 lpips>=0.1.4
-simple-lama-inpainting>=0.1.2
 streamlit>=1.30.0
 tqdm>=4.65.0
