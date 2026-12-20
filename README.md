@@ -121,19 +121,19 @@ Perangkat: `telea` & `patch_ssd` pada `cpu`, `lama` pada `cuda` (Kaggle GPU). Su
 
 1. **Kasus 1 — `20261211_000806_mask40.png`**
    - **Metode:** `patch_ssd`
-   - **Yang terlihat (termasuk pada zoom batas mask):** Gambar mengalami duplikasi pola.
-   - **Penyebab teoritis:** *Ghosting*.
-   - **Usulan perbaikan:** Memperkecil ukuran *mask*.
+   - **Yang terlihat (termasuk pada zoom batas mask):** Teks `"CERTIFICATE"` di tepi atas terduplikasi berulang ke arah bawah dan sisi bingkai terus memanjang tanpa menutup di bagian bawah.
+   - **Penyebab teoritis:** *Ghosting* / *texture repetition* dan *error propagation* (pencarian SSD secara *greedy* menyalin pola tepi secara berulang dari luar ke dalam tanpa prioritas arah struktur).
+   - **Usulan perbaikan:** Menambahkan bobot prioritas struktur (*isophote* + *confidence term* seperti metode Criminisi) atau memperkecil ukuran *mask*.
 2. **Kasus 2 — `20261211_000806_mask40.png`**
    - **Metode:** `telea`
-   - **Yang terlihat (termasuk pada zoom batas mask):** Bagian *mask* terlihat *blur*.
-   - **Penyebab teoritis:** *Color bleeding*.
-   - **Usulan perbaikan:** Memperkecil ukuran *mask*.
+   - **Yang terlihat (termasuk pada zoom batas mask):** Bagian *mask* tampak *blur* menyilang membentuk pola X dan garis bingkai bawah sertifikat terputus/hilang.
+   - **Penyebab teoritis:** *Blur* difusi lokal (*over-smoothing*) dan *structural discontinuity* (metode *Fast Marching* hanya menyebarkan rata-rata berbobot piksel tetangga secara lokal sehingga gagal mempertahankan detail dan tepi pada *mask* besar).
+   - **Usulan perbaikan:** Menggunakan metode *inpainting* berbasis tekstur atau *deep learning* (seperti LaMa) untuk lubang berukuran besar, atau membatasi Telea hanya untuk goresan/mask kecil.
 3. **Kasus 3 — `20261211_001008_mask25.png`**
    - **Metode:** `lama`
-   - **Yang terlihat (termasuk pada zoom batas mask):** Objek terlihat hilang setengah.
-   - **Penyebab teoritis:** *Color bleeding*.
-   - **Usulan perbaikan:** Memperkecil ukuran *mask*.
+   - **Yang terlihat (termasuk pada zoom batas mask):** Bagian bawah botol Nivea terpotong/hilang setengah (tertutup sambungan meja kayu) dan logo biru pada *tumbler* hitam hilang menjadi hitam polos.
+   - **Penyebab teoritis:** *Semantic inconsistency* / *object erasure* (*context ambiguity*) — karena seluruh bagian bawah objek dan logo tertutup *mask*, konteks di luar *mask* tidak cukup sehingga model menganggapnya sebagai kelanjutan latar belakang.
+   - **Usulan perbaikan:** Memperkecil cakupan *mask* agar struktur bawah objek masih tersisa sebagai konteks, atau menggunakan model generatif berbasis *diffusion* / panduan tepi (*edge guidance*).
 
 ### 4. Interpretasi Ablation Study (`patch_size` pada Mask 25%)
 
