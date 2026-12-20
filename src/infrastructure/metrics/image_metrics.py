@@ -51,7 +51,22 @@ class ImageMetricEvaluator(MetricEvaluator):
         )
         self._torch = torch
         self._device = dev
-        self._lpips_fn = lpips.LPIPS(net="alex").to(dev).eval()
+
+        # PyTorch >= 2.6 defaults torch.load(..., weights_only=True), which fails on
+        # lpips's legacy pre-1.6 checkpoint file. Scope the fallback strictly to LPIPS init.
+        import inspect
+
+        orig_load = torch.load
+        if "weights_only" in inspect.signature(orig_load).parameters:
+            def _compat_load(*args, **kwargs):
+                kwargs.setdefault("weights_only", False)
+                return orig_load(*args, **kwargs)
+
+            torch.load = _compat_load
+        try:
+            self._lpips_fn = lpips.LPIPS(net="alex").to(dev).eval()
+        finally:
+            torch.load = orig_load
 
     def _compute_lpips(self, gt_rgb: np.ndarray, pred_rgb: np.ndarray) -> float:
         self._ensure_lpips()

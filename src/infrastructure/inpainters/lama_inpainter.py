@@ -63,7 +63,11 @@ class LamaInpainter(Inpainter):
         if not ckpt_path.exists():
             torch.hub.download_url_to_file(BIG_LAMA_URL, str(ckpt_path), progress=True)
 
-        self._model = torch.jit.load(str(ckpt_path), map_location=device).eval()
+        jit_load = getattr(torch.jit, "load", None)
+        if jit_load is None:
+            from torch.jit._serialization import load as jit_load
+
+        self._model = jit_load(str(ckpt_path), map_location=device).eval()
 
     def inpaint(self, request: InpaintRequest) -> InpaintResult:
         self._ensure_loaded()
