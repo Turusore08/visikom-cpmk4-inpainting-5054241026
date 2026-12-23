@@ -16,7 +16,7 @@ weights/
 checkpoints/
 
 # Generated experiment outputs (reproduced via run_all.py)
-outputs/
+
 results/
 .ipynb_checkpoints/
 
